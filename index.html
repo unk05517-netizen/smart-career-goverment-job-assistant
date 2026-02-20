@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Career & Government Job Assistant</title>
+
+<style>
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef2f7; margin: 0; }
+header { background: #1f3c88; color: white; padding: 20px; text-align: center; }
+.container { width: 92%; max-width: 900px; margin: 20px auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+input, select, button { width: 100%; padding: 12px; margin: 10px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 16px; }
+button { background: #27ae60; color: white; font-weight: bold; cursor: pointer; border: none; transition: 0.3s; }
+button:hover { background: #1e8449; }
+.job-card { border-left: 5px solid #1f3c88; padding: 15px; margin: 15px 0; border-radius: 4px; background: #f9f9f9; }
+.urgent { color: #d63031; font-weight: bold; }
+.success-box { background: #d1e7dd; color: #0f5132; padding: 15px; border-radius: 6px; margin-bottom: 20px; }
+label { font-weight: bold; }
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>Smart Career & Government Job Assistant</h2>
+<p>Smart • Accurate • Caste-wise Eligibility • Job Type Wise</p>
+</header>
+
+<div class="container">
+
+<label>Full Name</label>
+<input type="text" id="name" placeholder="e.g. Rahul Sharma">
+
+<label>Your Age</label>
+<input type="number" id="userAge" placeholder="Enter your age">
+
+<label>Educational Qualification</label>
+<select id="qualification">
+<option value="10">10th Pass</option>
+<option value="12">12th Pass</option>
+<option value="degree">Graduate / Degree</option>
+</select>
+
+<label>Do you have ITI?</label>
+<select id="iti">
+  <option value="no">No</option>
+  <option value="yes">Yes</option>
+</select>
+
+<label>Select Your Category</label>
+<select id="caste">
+<option value="general">General</option>
+<option value="obc">OBC</option>
+<option value="sc">SC</option>
+<option value="st">ST</option>
+</select>
+
+<label>Job Category</label>
+<select id="category" onchange="handleCategoryChange()">
+<option value="primary">Primary (State Jobs)</option>
+<option value="secondary">Secondary (All India / Central)</option>
+</select>
+
+<div id="stateContainer">
+<label>Select Your State</label>
+<select id="state">
+<option value="">-- Choose State --</option>
+<option>Andhra Pradesh</option>
+<option>Arunachal Pradesh</option>
+<option>Assam</option>
+<option>Bihar</option>
+<option>Chhattisgarh</option>
+<option>Goa</option>
+<option>Gujarat</option>
+<option>Haryana</option>
+<option>Himachal Pradesh</option>
+<option>Jharkhand</option>
+<option>Karnataka</option>
+<option>Kerala</option>
+<option>Madhya Pradesh</option>
+<option>Maharashtra</option>
+<option>Manipur</option>
+<option>Meghalaya</option>
+<option>Mizoram</option>
+<option>Nagaland</option>
+<option>Odisha</option>
+<option>Punjab</option>
+<option>Rajasthan</option>
+<option>Sikkim</option>
+<option>Tamil Nadu</option>
+<option>Telangana</option>
+<option>Tripura</option>
+<option>Uttar Pradesh</option>
+<option>Uttarakhand</option>
+<option>West Bengal</option>
+<option>Andaman and Nicobar Islands</option>
+<option>Chandigarh</option>
+<option>Dadra and Nagar Haveli and Daman and Diu</option>
+<option>Delhi</option>
+<option>Jammu and Kashmir</option>
+<option>Ladakh</option>
+<option>Lakshadweep</option>
+<option>Puducherry</option>
+</select>
+</div>
+
+<button onclick="showJobs()">Search Available Jobs</button>
+
+<div id="eligibilityBox"></div>
+<div id="jobResults"></div>
+
+</div>
+
+<script>
+const jobs = [
+{title:"State Police Constable", qualification:"10", category:"primary", state:"All States", jobType:"Police & Paramilitary", lastDate:"2026-03-10", age:{min:18,max:{general:25,obc:28,sc:30,st:30}}, vacancy:{general:120,obc:80,sc:60,st:40}, link:"https://www.ncs.gov.in"},
+{title:"State Fire Service", qualification:"10", category:"primary", state:"All States", jobType:"Police & Paramilitary", lastDate:"2026-03-12", age:{min:18,max:{general:25,obc:28,sc:30,st:30}}, vacancy:{general:50,obc:30,sc:20,st:10}, link:"https://www.ncs.gov.in"},
+{title:"Forest Guard", qualification:"12", category:"primary", state:"Various States", jobType:"Defence/Environment", lastDate:"2026-03-09", age:{min:18,max:{general:27,obc:30,sc:32,st:32}}, vacancy:{general:180,obc:120,sc:90,st:60}, link:"https://www.ncs.gov.in"},
+{title:"Government Staff Nurse", qualification:"degree", category:"primary", state:"Various States", jobType:"Healthcare & Medical", lastDate:"2026-03-25", age:{min:21,max:{general:35,obc:38,sc:40,st:40}}, vacancy:{general:200,obc:150,sc:100,st:80}, link:"https://www.ncs.gov.in"},
+{title:"Lab Technician", qualification:"12", category:"primary", state:"Various States", jobType:"Healthcare & Medical", lastDate:"2026-03-26", age:{min:18,max:{general:32,obc:35,sc:37,st:37}}, vacancy:{general:40,obc:30,sc:20,st:10}, link:"https://www.ncs.gov.in"},
+{title:"State School Teacher", qualification:"degree", category:"primary", state:"All States", jobType:"Education & Teaching", lastDate:"2026-03-20", age:{min:21,max:{general:35,obc:38,sc:40,st:40}}, vacancy:{general:100,obc:60,sc:40,st:20}, link:"https://www.education.gov.in"},
+{title:"Primary Education Teacher", qualification:"12", category:"primary", state:"All States", jobType:"Education & Teaching", lastDate:"2026-03-22", age:{min:18,max:{general:32,obc:35,sc:37,st:37}}, vacancy:{general:80,obc:50,sc:30,st:20}, link:"https://www.education.gov.in"},
+{title:"State Cooperative Bank Clerk", qualification:"12", category:"primary", state:"All States", jobType:"Banking & Finance", lastDate:"2026-03-23", age:{min:18,max:{general:30,obc:33,sc:35,st:35}}, vacancy:{general:60,obc:40,sc:20,st:10}, link:"https://www.ncs.gov.in"},
+{title:"Junior Engineer (State PWD)", qualification:"degree", category:"primary", state:"All States", jobType:"Technical & Engineering", lastDate:"2026-03-24", age:{min:21,max:{general:35,obc:38,sc:40,st:40}}, vacancy:{general:30,obc:20,sc:15,st:10}, link:"https://www.ncs.gov.in"},
+{title:"State Clerk / Data Entry Operator", qualification:"12", category:"primary", state:"All States", jobType:"Administrative / Clerical", lastDate:"2026-03-25", age:{min:18,max:{general:32,obc:35,sc:37,st:37}}, vacancy:{general:50,obc:30,sc:20,st:10}, link:"https://www.ncs.gov.in"},
+{title:"Multipurpose Worker / Peon", qualification:"10", category:"primary", state:"All States", jobType:"Support & Miscellaneous", lastDate:"2026-03-26", age:{min:18,max:{general:28,obc:30,sc:32,st:32}}, vacancy:{general:40,obc:25,sc:15,st:10}, link:"https://www.ncs.gov.in"},
+
+{title:"Railway Group D", qualification:"10", category:"secondary", state:"All India", jobType:"Railways", lastDate:"2026-03-05", age:{min:18,max:{general:33,obc:36,sc:38,st:38}}, vacancy:{general:500,obc:300,sc:200,st:100}, link:"https://www.rrbcdg.gov.in"},
+{title:"SSC CHSL Clerk", qualification:"12", category:"secondary", state:"All India", jobType:"Group C/Clerical", lastDate:"2026-02-28", age:{min:18,max:{general:27,obc:30,sc:32,st:32}}, vacancy:{general:200,obc:150,sc:100,st:50}, link:"https://ssc.nic.in"},
+{title:"Bank PO Officer", qualification:"degree", category:"secondary", state:"All India", jobType:"Banking & Finance", lastDate:"2026-03-15", age:{min:20,max:{general:30,obc:33,sc:35,st:35}}, vacancy:{general:150,obc:100,sc:70,st:50}, link:"https://www.ibps.in"},
+{title:"UPSC Civil Services", qualification:"degree", category:"secondary", state:"All India", jobType:"Administrative/Group A", lastDate:"2026-03-20", age:{min:21,max:{general:32,obc:35,sc:37,st:37}}, vacancy:{general:400,obc:250,sc:150,st:100}, link:"https://upsc.gov.in"},
+{title:"SSC CGL", qualification:"degree", category:"secondary", state:"All India", jobType:"Group B/C", lastDate:"2026-03-14", age:{min:18,max:{general:32,obc:35,sc:37,st:37}}, vacancy:{general:300,obc:200,sc:150,st:100}, link:"https://ssc.nic.in"},
+{title:"Indian Army GD", qualification:"10", category:"secondary", state:"All India", jobType:"Defence & Armed Forces", lastDate:"2026-03-12", age:{min:18,max:{general:23,obc:26,sc:28,st:28}}, vacancy:{general:600,obc:400,sc:250,st:150}, link:"https://joinindianarmy.nic.in"},
+{title:"SBI Clerk", qualification:"degree", category:"secondary", state:"All India", jobType:"Banking & Finance", lastDate:"2026-03-18", age:{min:20,max:{general:28,obc:31,sc:33,st:33}}, vacancy:{general:300,obc:200,sc:120,st:80}, link:"https://www.sbi.co.in/careers"},
+{title:"CTET Teacher", qualification:"degree", category:"secondary", state:"All India", jobType:"Education & Teaching", lastDate:"2026-03-22", age:{min:21,max:{general:35,obc:38,sc:40,st:40}}, vacancy:{general:250,obc:150,sc:100,st:70}, link:"https://ctet.nic.in"},
+{title:"Income Tax Inspector", qualification:"degree", category:"secondary", state:"All India", jobType:"Administrative/Group B", lastDate:"2026-03-28", age:{min:18,max:{general:30,obc:33,sc:35,st:35}}, vacancy:{general:220,obc:160,sc:110,st:90}, link:"https://www.incometax.gov.in"}
+];
+
+function handleCategoryChange(){
+  const category=document.getElementById("category").value;
+  document.getElementById("stateContainer").style.display=
+  category==="primary"?"block":"none";
+}
+
+function daysLeft(dateStr){
+  const today=new Date();
+  const lastDate=new Date(dateStr);
+  return Math.ceil((lastDate-today)/(1000*60*60*24));
+}
+
+function showJobs(){
+  const name=document.getElementById("name").value.trim();
+  const qualification=document.getElementById("qualification").value;
+  const category=document.getElementById("category").value;
+  const state=document.getElementById("state").value;
+  const caste=document.getElementById("caste").value;
+  const iti=document.getElementById("iti").value;
+  const userAge=parseInt(document.getElementById("userAge").value);
+
+  if(!name){alert("Enter your name");return;}
+  if(!userAge){alert("Enter your age");return;}
+  if(category==="primary" && !state){alert("Select state");return;}
+
+  const qualificationLevels = { "10":1, "12":2, "degree":3 };
+
+  const filtered=jobs.filter(job=>{
+    if(daysLeft(job.lastDate)<0) return false;
+    if(qualificationLevels[job.qualification] > qualificationLevels[qualification])
+      return false;
+    if(category==="primary")
+      return job.category==="primary";
+    else
+      return job.category==="secondary";
+  });
+
+  filtered.sort((a,b)=> new Date(a.lastDate) - new Date(b.lastDate));
+
+  const resultsDiv=document.getElementById("jobResults");
+  const eligibilityBox=document.getElementById("eligibilityBox");
+  resultsDiv.innerHTML="";
+
+  const typeCount = {};
+  filtered.forEach(j => {
+    if(typeCount[j.jobType]) typeCount[j.jobType]++;
+    else typeCount[j.jobType] = 1;
+  });
+
+  let typeSummary = "";
+  for(const type in typeCount){
+    typeSummary += `<b>${type}:</b> ${typeCount[type]} jobs<br>`;
+  }
+
+  eligibilityBox.innerHTML=
+  `<div class="success-box">
+  Hello <b>${name}</b>, we found <b>${filtered.length}</b> jobs matching your profile.<br>
+  ${typeSummary}
+  </div>`;
+
+  if(filtered.length===0){
+    resultsDiv.innerHTML="<p>No active jobs found.</p>";
+    return;
+  }
+
+  filtered.forEach(job=>{
+    const maxAge=job.age.max[caste];
+    const minAge=job.age.min;
+    const vacancy=job.vacancy[caste];
+    const left=daysLeft(job.lastDate);
+    const urgentClass=left<=5?"urgent":"";
+
+    let eligibleText="";
+    if(userAge>=minAge && userAge<=maxAge){
+      eligibleText="<span style='color:green;font-weight:bold;'>Eligible ✅</span>";
+    }else{
+      eligibleText="<span style='color:red;font-weight:bold;'>Not Eligible ❌</span>";
+    }
+
+    let locationText = job.category==="primary" ? state + " State Government" : "All India";
+
+    resultsDiv.innerHTML+=`
+    <div class="job-card">
+      <h3>${job.title}</h3>
+      <p><b>Qualification:</b> ${job.qualification.toUpperCase()}</p>
+      <p><b>Location:</b> ${locationText}</p>
+      <p><b>Age Limit:</b> ${minAge} - ${maxAge} years</p>
+      <p><b>Your Status:</b> ${eligibleText}</p>
+      <p><b>Vacancies (${caste.toUpperCase()}):</b> ${vacancy}</p>
+      <p class="${urgentClass}"><b>Closing Date:</b> ${job.lastDate} (${left} days left)</p>
+      <p><b>Job Type:</b> ${job.jobType}</p>
+      <button onclick="window.open('${job.link}','_blank')">
+        View Details & Apply
+      </button>
+    </div>`;
+  });
+
+}
+
+handleCategoryChange();
+</script>
+
+</body>
+</html>
